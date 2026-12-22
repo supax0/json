@@ -1,0 +1,18 @@
+[package]
+name = "json"
+version = "0.1.2"
+description = "JSON values, parsing and writing"
+license = "MIT"
+repository = "https://github.com/supax0/json"
+
+[package.names]
+ar = "جسون"
+
+[dependencies]
+fnv = "0.1.2"
+
+[dev-dependencies]
+toml = "0.1.2"
+
+[lib]
+path = "src/json.sn"

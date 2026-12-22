@@ -1,0 +1,8 @@
+// The root file of the json package: the Arabic spellings of its modules.
+
+module derive { ar: اشتقاق };
+module escape { ar: هروب };
+module failure { ar: فشل };
+module parse { ar: تحليل };
+module stringify { ar: إلى_نص };
+module value { ar: قيمة };
