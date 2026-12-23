@@ -1,0 +1,36 @@
+import std.debug.assert;
+import json.parse;
+import json.stringify;
+import json.value;
+import std.text.compare;
+
+@@test
+def a_document_parses_and_is_written_back(): unit {
+    let source: string = "{\"answer\":42,\"ok\":true}";
+    match parse_json(&source) with
+    | result.err(_) -> { assert(false); }
+    | result.ok(document) -> {
+        let root: json_value = json_root(&document);
+        match root with
+        | قيمة_جسون.كائن(index) -> {
+            let key: string = "answer";
+            match json_object_get(&document, index, &key) with
+            | option.none -> { assert(false); }
+            | option.some(value) -> {
+                match value with
+                | قيمة_جسون.رقم(number_text) -> {
+                    let expected_number: string = "42";
+                    assert(texts_equal(&number_text, &expected_number));
+                }
+                | _ -> { assert(false); };
+            };
+        }
+        | _ -> { assert(false); };
+
+        match stringify_json(&document) with
+        | result.err(_) -> { assert(false); }
+        | result.ok(encoded) -> {
+            assert(texts_equal(&encoded, &source));
+        };
+    };
+}

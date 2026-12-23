@@ -1,0 +1,54 @@
+// Every kind of field of a derived JSON type goes to text and back: the
+// integer widths, floats, chars, and vectors and options inside each other.
+// A number the field's type cannot hold and a string that is not one
+// character are errors that name the field.
+import std.debug.assert;
+import json.derive;
+
+@@derive(Json)
+struct Fields {
+    small: i8, wide: i64, code: u16, ratio: f32, letter: char,
+    grid: vector vector int, maybe: option vector u8, holes: vector option bool
+}
+
+// Two payloads that are both vectors.
+@@derive(Json)
+enum Pair { Both of (vector int, vector string), None }
+
+def error_of(text: &str): string {
+    match from_json__Fields(text) with
+    | result.ok(_) -> { return "accepted"; }
+    | result.err(e) -> { return e; };
+}
+
+@@test
+def every_field_type_round_trips(): unit {
+    let f: Fields = {
+        small: -128, wide: 9000000000, code: 65535, ratio: 0.5, letter: 'x',
+        grid: [[1, 2], []], maybe: option.some([7]), holes: [option.some(true), option.none()]
+    };
+    let text: string = to_json__Fields(&f);
+    assert(text == "{\"small\":-128,\"wide\":9000000000,\"code\":65535,\"ratio\":0.5,\"letter\":\"x\",\"grid\":[[1,2],[]],\"maybe\":[7],\"holes\":[true,null]}");
+    match from_json__Fields(&text) with
+    | result.ok(back) -> { assert(to_json__Fields(&back) == text); }
+    | result.err(_) -> { assert(false); };
+}
+
+@@test
+def a_bad_field_names_its_path(): unit {
+    assert(error_of(&"{\"small\":128}") == "small: number out of range");
+    assert(error_of(&"{\"small\":1,\"wide\":2,\"code\":3,\"ratio\":4,\"letter\":\"xy\"}") == "letter: expected a character");
+}
+
+@@test
+def an_enum_round_trips(): unit {
+    let pair: Pair = Pair.Both([1], ["a", "b"]);
+    let pair_text: string = to_json__Pair(&pair);
+    assert(pair_text == "{\"tag\":\"Both\",\"values\":[[1],[\"a\",\"b\"]]}");
+    match from_json__Pair(&pair_text) with
+    | result.ok(back) -> { assert(to_json__Pair(&back) == pair_text); }
+    | result.err(_) -> { assert(false); };
+    match from_json__Pair(&"\"Other\"") with
+    | result.ok(_) -> { assert(false); }
+    | result.err(e) -> { assert(e == ": unknown tag Other"); };
+}

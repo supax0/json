@@ -1,0 +1,41 @@
+// A field type with no JSON form is an error at compile time, so the
+// tests here run the compiler on a file that must not compile, with the
+// package graph Supax wrote for these tests. The compiler is the one the
+// variable SULTANC names, or else sultanc from PATH.
+import std.debug.assert;
+import std.env.environment;
+import std.process.command;
+import std.text.from_bytes;
+import std.text.search;
+
+struct outcome { success: bool, diagnostics: string }
+
+def compile(file: &string): outcome {
+    let variable: string = "SULTANC";
+    let compiler: mutable string = "sultanc";
+    match get_environment_variable(&variable) with
+    | result.ok(option.some(named)) -> { compiler := named; }
+    | _ -> { };
+    let request: mutable command = new_command(&compiler);
+    command_args(&mutable request, &["--lang=en", "check", "--package-graph=build/supax/test-graph.toml"]);
+    command_arg(&mutable request, file);
+    match command_output_of(&request) with
+    | result.ok(output) -> { return { success: exit_success(&output.الحالة), diagnostics: from_bytes(&output.الخطأ) }; }
+    | result.err(_) -> { return { success: false, diagnostics: "the compiler did not start" }; };
+}
+
+@@test
+def a_tuple_field_has_no_json_form(): unit {
+    let file: string = "tests/rejected/derive_tuple_field.sn";
+    let done: outcome = compile(&file);
+    assert_with_message(!done.success, &done.diagnostics);
+    let code: string = "SULTANC-COMPTIME-FAILED";
+    assert_with_message(contains(&done.diagnostics, &code), &done.diagnostics);
+}
+
+@@test
+def the_same_compiler_accepts_a_correct_file(): unit {
+    let file: string = "tests/derive_fields.sn";
+    let done: outcome = compile(&file);
+    assert_with_message(done.success, &done.diagnostics);
+}

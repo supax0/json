@@ -1,0 +1,39 @@
+// The JSON parser is recursive: nesting past its limit is an error, not a
+// stack overflow. (The TOML parser's limit: toml_nesting_limit.sn.)
+import std.debug.assert;
+import json.parse;
+import json.value;
+import std.text.from_bytes;
+
+def nested(open: u8, close: u8, depth: uint): string {
+    let bytes: mutable vector u8 = [];
+    let i: mutable uint = 0;
+    while (i < depth) { append(bytes, open); i := i + 1; }
+    i := 0;
+    while (i < depth) { append(bytes, close); i := i + 1; }
+    return from_bytes(&bytes);
+}
+
+@@test
+def very_deep_nesting_is_rejected(): unit {
+    let deep: string = nested(0x5B, 0x5D, 600);
+    match parse_json(&deep) with
+    | result.ok(_) -> { assert(false); }
+    | result.err(error) -> {
+        match error.الصنف with
+        | صنف_خطأ_جسون.تعشيش_عميق_جدا -> { }
+        | _ -> { assert(false); };
+    };
+}
+
+@@test
+def the_limit_itself_is_accepted(): unit {
+    let at_limit: string = nested(0x5B, 0x5D, json_max_nesting());
+    match parse_json(&at_limit) with
+    | result.err(_) -> { assert(false); }
+    | result.ok(_) -> { };
+    let past_limit: string = nested(0x5B, 0x5D, json_max_nesting() + 1);
+    match parse_json(&past_limit) with
+    | result.ok(_) -> { assert(false); }
+    | result.err(_) -> { };
+}
