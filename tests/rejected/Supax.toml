@@ -1,0 +1,6 @@
+[package]
+name = "rejected"
+version = "0.1.0"
+
+[dependencies]
+json = { path = "../.." }

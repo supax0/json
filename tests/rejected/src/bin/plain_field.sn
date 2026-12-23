@@ -1,0 +1,9 @@
+// The same program with a field type that has a JSON form compiles.
+import json.derive;
+
+@@derive(Json)
+struct Good { fine: int, numbers: vector int }
+
+def main(): int {
+    return 0;
+}
