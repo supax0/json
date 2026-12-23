@@ -1,0 +1,50 @@
+// اختبار: تفاضلي
+// أهداف: arm64-darwin,x86_64-linux
+// خروج: 42
+// تفاضلي: نعم
+// نظير: tests/ar/json_derive_fields.sn
+// Every kind of field of a derived JSON type goes to text and back: the
+// integer widths, floats, chars, and vectors and options inside each other.
+// A number the field's type cannot hold and a string that is not one
+// character are errors that name the field.
+import json.derive;
+
+@@derive(Json)
+struct Fields {
+    small: i8, wide: i64, code: u16, ratio: f32, letter: char,
+    grid: vector vector int, maybe: option vector u8, holes: vector option bool
+}
+
+// Two payloads that are both vectors.
+@@derive(Json)
+enum Pair { Both of (vector int, vector string), None }
+
+def error_of(text: &str): string {
+    match from_json__Fields(text) with
+    | result.ok(_) -> { return "accepted"; }
+    | result.err(e) -> { return e; };
+}
+
+def main(): int {
+    let f: Fields = {
+        small: -128, wide: 9000000000, code: 65535, ratio: 0.5, letter: 'x',
+        grid: [[1, 2], []], maybe: option.some([7]), holes: [option.some(true), option.none()]
+    };
+    let text: string = to_json__Fields(&f);
+    if (text != "{\"small\":-128,\"wide\":9000000000,\"code\":65535,\"ratio\":0.5,\"letter\":\"x\",\"grid\":[[1,2],[]],\"maybe\":[7],\"holes\":[true,null]}") { return 1; };
+    match from_json__Fields(&text) with
+    | result.ok(back) -> { if (to_json__Fields(&back) != text) { return 2; }; }
+    | result.err(_) -> { return 3; };
+    if (error_of(&"{\"small\":128}") != "small: number out of range") { return 4; };
+    if (error_of(&"{\"small\":1,\"wide\":2,\"code\":3,\"ratio\":4,\"letter\":\"xy\"}") != "letter: expected a character") { return 5; };
+    let pair: Pair = Pair.Both([1], ["a", "b"]);
+    let pair_text: string = to_json__Pair(&pair);
+    if (pair_text != "{\"tag\":\"Both\",\"values\":[[1],[\"a\",\"b\"]]}") { return 6; };
+    match from_json__Pair(&pair_text) with
+    | result.ok(back) -> { if (to_json__Pair(&back) != pair_text) { return 7; }; }
+    | result.err(_) -> { return 8; };
+    match from_json__Pair(&"\"Other\"") with
+    | result.ok(_) -> { return 9; }
+    | result.err(e) -> { if (e != ": unknown tag Other") { return 10; }; };
+    return 42;
+}

@@ -20,7 +20,7 @@ Reads JSON text into a document whose values can be examined one by one, and wri
 - Numbers keep their original text, so no digits are lost
 - Nesting is limited to 512 levels, so hostile input cannot exhaust the stack
 - Text escaping that can also be used on its own
-- Support for the compiler's derived JSON encoding of records and enums
+- Encoding, decoding and a schema derived from the declaration of a struct or an enum
 
 ## Installation
 
@@ -38,12 +38,14 @@ supax add json
 | `json.value` | `جسون.قيمة` | Documents and values |
 | `json.stringify` | `جسون.إلى_نص` | Writing |
 | `json.escape` | `جسون.هروب` | Escaping text |
-| `json.derive` | `جسون.اشتقاق` | Support for derived encoding and decoding |
+| `json.derive` | `جسون.اشتقاق` | The `Json` derive, and what the code it writes calls |
 | `json.failure` | `جسون.فشل` | Conversion to the standard error type |
 
 ## Notes
 
 - When a key is repeated in an object, the last value is kept.
+- A field type the `Json` derive cannot encode is a compile-time error at the field.
+- Decoding reports the path of the field that is missing, has another type, or holds a number out of its range.
 
 ## Dependencies
 
