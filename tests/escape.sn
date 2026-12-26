@@ -2,10 +2,10 @@
 // mode writes U+FFFD for bytes that are not valid UTF-8, so both modes emit
 // valid JSON. Expected output is spelled as bytes so no literal escape rule
 // is involved.
-import std.debug.assert;
+import std.panicking;
 import json.escape;
-import std.text.from_bytes;
-import std.text.compare;
+import std.string.from_bytes;
+import std.str.traits;
 
 def same_bytes(actual: &vector u8, expected: &vector u8): bool {
     let a: string = from_bytes(actual);

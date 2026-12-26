@@ -2,10 +2,10 @@
 // here have Supax check the programs of the package tests/rejected, one of
 // which must not compile. It needs no network: Supax has fetched what json
 // depends on before it runs a test.
-import std.debug.assert;
+import std.panicking;
 import std.process.command;
-import std.text.from_bytes;
-import std.text.search;
+import std.string.from_bytes;
+import std.str;
 
 struct outcome { success: bool, diagnostics: string }
 

@@ -1,5 +1,5 @@
 // Validating JSON: a document that parses is reported as valid.
-import std.io.println;
+import std.io.stdio.println;
 import json.parse;
 
 def main(): int {

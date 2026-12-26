@@ -2,7 +2,7 @@
 // integer widths, floats, chars, and vectors and options inside each other.
 // A number the field's type cannot hold and a string that is not one
 // character are errors that name the field.
-import std.debug.assert;
+import std.panicking;
 import json.derive;
 
 @@derive(Json)

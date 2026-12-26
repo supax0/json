@@ -1,8 +1,8 @@
-import std.debug.assert;
+import std.panicking;
 import json.parse;
 import json.stringify;
 import json.value;
-import std.text.compare;
+import std.str.traits;
 
 @@test
 def a_document_parses_and_is_written_back(): unit {

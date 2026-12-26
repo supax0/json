@@ -1,5 +1,5 @@
 // JSON parse and serialize: json_encode.
-import std.io.println;
+import std.io.stdio.println;
 import json.parse;
 import json.stringify;
 

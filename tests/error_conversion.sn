@@ -1,10 +1,10 @@
 // json.failure: every variant of json_error_kind; the byte offset is a note.
-import std.debug.assert;
+import std.panicking;
 import std.error.failure;
 import json.failure;
 import json.value;
 import json.parse;
-import std.text.compare;
+import std.str.traits;
 
 def has_identity(failure: &Error, kind: &str): bool {
     let its_domain: string = error_domain(failure);

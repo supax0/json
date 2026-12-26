@@ -1,9 +1,9 @@
 // The JSON parser is recursive: nesting past its limit is an error, not a
 // stack overflow. (The TOML parser's limit: toml_nesting_limit.sn.)
-import std.debug.assert;
+import std.panicking;
 import json.parse;
 import json.value;
-import std.text.from_bytes;
+import std.string.from_bytes;
 
 def nested(open: u8, close: u8, depth: uint): string {
     let bytes: mutable vector u8 = [];

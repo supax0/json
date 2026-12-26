@@ -1,12 +1,12 @@
 // The JSON error converter (SultanC's docs/en/reference/errors.md): every class gives an
 // Arabic message with an English language version; an Arabic locale, or one
 // without a version, gets the Arabic message.
-import std.debug.assert;
+import std.panicking;
 import std.error.failure;
 import json.failure;
 import json.value;
-import std.text.language;
-import std.text.compare;
+import std.env.language;
+import std.str.traits;
 
 // An English version that differs from the Arabic message, which Arabic and
 // French locales still get.

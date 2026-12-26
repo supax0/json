@@ -1,5 +1,5 @@
 // Parsing a JSON document, reading a field, and writing it back out.
-import std.io.println;
+import std.io.stdio.println;
 import json.parse;
 import json.stringify;
 import json.value;

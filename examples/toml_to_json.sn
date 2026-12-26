@@ -1,7 +1,7 @@
 // TOML to JSON: read a string value from a TOML document and write it out as a JSON object.
-import std.io.println;
+import std.io.stdio.println;
 import toml.parser;
-import std.text.transform;
+import std.slice.join;
 import json.parse;
 
 def main(): int {
